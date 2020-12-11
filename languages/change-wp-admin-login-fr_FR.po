@@ -52,6 +52,11 @@ msgstr ""
 "Pour définir un réglage par défaut pour le réseau, allez aux <a href=\\”%s"
 "\\”>réglages du réseaux</a>."
 
+#: ../includes/class-change-wp-admin-login.php:226
+msgid "Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage."
+msgstr "lorsque quelqu'un essaie d'accéder à la page wp-login.php ou au répertoire wp-admin sans être connecté, il sera redirigé vers la page d'accueil du site Web."
+
+
 #: ../includes/class-change-wp-admin-login.php:233
 #, php-format
 msgid ""

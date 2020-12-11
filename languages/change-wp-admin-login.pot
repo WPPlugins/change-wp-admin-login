@@ -46,6 +46,9 @@ msgid ""
 "To set a networkwide default, go to <a href=\"%s\">Network Settings</a>."
 msgstr ""
 
+#: ../includes/class-change-wp-admin-login.php.php:226
+msgid "Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage."
+msgstr ""
 
 #: ../includes/class-change-wp-admin-login.php:233
 #, php-format

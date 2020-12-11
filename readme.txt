@@ -2,8 +2,8 @@
 Tags:              change wp-login, rename wp-login, wp-admin, login, wp-login, wp-login.php, custom login url
 Contributors:      nunosarmento
 Requires at least: 4.4
-Tested up to:      5.5
-Stable tag:        1.0.1
+Tested up to:      5.6
+Stable tag:        1.0.2
 License:           GPL-2.0+
 
 
@@ -42,7 +42,7 @@ Advanced users (multisite):
 Go to your MySQL database and look for rwl_page option will be in the sitemeta table or options table.
 
 = Does it work with TranslatePress? =
-You need to select the option "Use a subdirectory for the default language" to add the language slug in the url.
+You need to select the option NO "Use a subdirectory for the default language".
 
 = Does it work with Polylang? =
 Yes, it works but not tested with the URL option "The language is set from different domains".
@@ -53,15 +53,13 @@ Yes, it does work. You should setup the login URL in each website (Settings-->Pe
 = Does it work on WordPress Multisite with Subdomains? =
 Yes, it does work. You should setup the login URL in each website (Settings-->Permalinks)
 
-= This plugin won't work with "Plain Permalink" =
-https://example.com/?p=123
-
 == Changelog ==
 
 = 1.0.0 =
-
 * Initial version.
 
 = 1.0.1 =
-
 * Add automatic redirect for when someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage.
+
+= 1.0.2 =
+* Add translations

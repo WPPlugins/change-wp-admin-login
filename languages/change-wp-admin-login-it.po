@@ -52,6 +52,11 @@ msgstr ""
 "Per impostare una rete predefinita ampia, andate a <a href=\\”%s"
 "\\”>Impostazioni di rete</a>."
 
+#: ../includes/class-change-wp-admin-login.php:226
+msgid "Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website Note: When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage."
+msgstr "Quando qualcuno tenta di accedere alla pagina wp-login.php o alla directory wp-admin senza aver effettuato l'accesso, verrà reindirizzato alla home page del sito web."
+
+
 #: ../includes/class-change-wp-admin-login.php:233
 #, php-format
 msgid ""
