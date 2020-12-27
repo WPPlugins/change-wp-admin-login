@@ -57,7 +57,7 @@ msgstr ""
 "\\”>Configuración de la red</a>."
 
 #: ../includes/class-change-wp-admin-login.php.php:235
-msgid "If you leave the above field empty the plugin will add a redirect to the website homepage."
+msgid "Use the slug name, example: "contact-me" - DO NOT USE the full website URL. If you leave the above field empty the plugin will add a redirect to the website homepage."
 msgstr ""
 
 #: ../includes/class-change-wp-admin-login.php:250
