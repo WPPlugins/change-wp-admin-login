@@ -2,8 +2,8 @@
 Tags:              change wp-login, rename wp-login, wp-admin, login, wp-login, wp-login.php, custom login url
 Contributors:      nunosarmento
 Requires at least: 4.4
-Tested up to:      5.6
-Stable tag:        1.0.5
+Tested up to:      6.0
+Stable tag:        1.0.6
 License:           GPL-2.0+
 
 
@@ -64,6 +64,12 @@ Yes, it does work. You should setup the login URL in each website (Settings-->Pe
 = Does it work on WordPress Multisite with Subdomains? =
 Yes, it does work. You should setup the login URL in each website (Settings-->Permalinks)
 
+= Does it work with Buddyboss? =
+No, Buddyboss has their own wp-admin redirect functions.
+
+= Does it work with BuddyPress? =
+No, BuddyPress has their own wp-admin redirect functions.
+
 == Changelog ==
 
 = 1.0.0 =
@@ -85,3 +91,6 @@ Yes, it does work. You should setup the login URL in each website (Settings-->Pe
 
 = 1.0.5 =
 * add site URL before the new redirect input field
+
+= 1.0.6 =
+* fix suppressed warning
