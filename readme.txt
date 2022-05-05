@@ -3,7 +3,7 @@ Tags:              change wp-login, rename wp-login, wp-admin, login, wp-login, 
 Contributors:      nunosarmento
 Requires at least: 4.4
 Tested up to:      6.0
-Stable tag:        1.0.6
+Stable tag:        1.0.7
 License:           GPL-2.0+
 
 
@@ -94,3 +94,6 @@ No, BuddyPress has their own wp-admin redirect functions.
 
 = 1.0.6 =
 * fix suppressed warning
+
+= 1.0.7 =
+* fix missing register_setting on the add_settings_field
