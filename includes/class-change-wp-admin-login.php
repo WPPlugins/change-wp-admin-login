@@ -186,22 +186,16 @@ if ( defined( 'ABSPATH' ) && ! class_exists( 'Change_WP_Admin_Login' ) ) {
 				'change-wp-admin-login-section'
 			);
 
-			register_setting( 'permalink','rwl_page_input', 'sanitize_title_with_dashes');
- 			register_setting( 'permalink','rwl_redirect_field', 'sanitize_title_with_dashes');
+			register_setting( 'permalink','rwl_page_input');
+ 			register_setting( 'permalink','rwl_redirect_field');
 
 
-			if( isset( $_POST['rwl-page'] ) )
-			{
-				update_option( 'rwl-page', sanitize_title_with_dashes( $_POST['rwl-page'] ) );
-			}
+			if( isset($_POST['permalink_structure']) && isset( $_POST['rwl_redirect_field'] ) ){
+		    $short_domain = wp_unslash( $_POST['rwl_redirect_field'] );
+		    update_option( 'rwl_redirect_field',  $short_domain );
+		  }
 
-			if( isset( $_POST['rwl_redirect_field'] ) )
-			{
-				update_option( 'rwl_redirect_field', sanitize_title_with_dashes( $_POST['rwl_redirect_field'] ) );
-			}
-
-
-			if ( isset( $_POST['rwl_page'] ) ) {
+			if( isset($_POST['permalink_structure']) && isset( $_POST['rwl_page'] ) ){
 				if (
 					( $rwl_page = sanitize_title_with_dashes( $_POST['rwl_page'] ) ) &&
 					strpos( $rwl_page, 'wp-login' ) === false &&
@@ -214,6 +208,7 @@ if ( defined( 'ABSPATH' ) && ! class_exists( 'Change_WP_Admin_Login' ) ) {
 					}
 				}
 			}
+
 
 			if ( get_option( 'rwl_redirect' ) ) {
 				delete_option( 'rwl_redirect' );
