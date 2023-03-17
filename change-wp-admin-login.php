@@ -3,9 +3,9 @@
  Plugin Name: Change wp-admin login
  Plugin URI: https://wordpress.org/plugins/change-wp-admin-login/
  Description: Change wp-admin login to whatever you want. example: http://www.example.com/my-login. Go under Settings and then click on "Permalinks" and change your URL under "Change wp-admin login".
- Version: 1.1.1
- Author: Nuno Morais Sarmento
- Author URI: https://www.nuno-sarmento.com
+ Version: 1.1.2
+ Author: wpexpertsio
+ Author URI: https://wpexperts.io/
  Text Domain: change-wp-admin-login
  Domain Path: /languages
 

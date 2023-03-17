@@ -1,9 +1,10 @@
 === Change wp-admin login ===
 Tags:              change wp-login, rename wp-login, wp-admin, login, wp-login, wp-login.php, custom login url
-Contributors:      nunosarmento
+Contributors:      wpexpertsio
+Author: wpexpertsio
 Requires at least: 4.4
 Tested up to:      6.1
-Stable tag:        1.1.0
+Stable tag:        1.1.2
 License:           GPL-2.0+
 
 
@@ -14,7 +15,7 @@ License:           GPL-2.0+
 
 == Support ==
 
-**Like this plugin?** Please [Rate It](https://wordpress.org/support/plugin/change-wp-admin-login/reviews/?filter=5) or [Buy me a coffee](https://ko-fi.com/nunosarmento)
+**Like this plugin?** Please [Rate It](https://wordpress.org/support/plugin/change-wp-admin-login/reviews/?filter=5)
 
 **Have a problem?** Please write a message in the [WordPress Support Forum](https://wordpress.org/support/plugin/change-wp-admin-login/)
 
@@ -120,3 +121,6 @@ No, BuddyPress has their own wp-admin redirect functions.
 
 = 1.1.1 =
 * Fix php8 warnings 
+
+= 1.1.2 =
+* More Fixes for php8 warnings 
