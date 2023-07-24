@@ -4,7 +4,7 @@ Contributors:      wpexpertsio
 Author: wpexpertsio
 Requires at least: 4.4
 Tested up to:      6.2.2
-Stable tag:        1.1.4
+Stable tag:        1.1.5
 License:           GPL-2.0+
 
 
@@ -88,6 +88,9 @@ No, Buddyboss has its own wp-admin redirect functions.
 No, BuddyPress has its own wp-admin redirect functions.
 
 == Changelog ==
+
+= 1.1.5 =
+* Fixed: Resolved the issue undefined "is_user_logged_in" function error in certain cases.
 
 = 1.1.4 =
 * Fixed: Redirection to wp-admin when trying to access admin pages directly.
