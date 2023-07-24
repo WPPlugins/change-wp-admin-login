@@ -3,8 +3,8 @@ Tags:              login url, login, wp admin, wp login, custom login
 Contributors:      wpexpertsio
 Author: wpexpertsio
 Requires at least: 4.4
-Tested up to:      6.1.1
-Stable tag:        1.1.3
+Tested up to:      6.2.2
+Stable tag:        1.1.4
 License:           GPL-2.0+
 
 
@@ -89,46 +89,49 @@ No, BuddyPress has its own wp-admin redirect functions.
 
 == Changelog ==
 
-= 1.0.0 =
-* Initial version.
+= 1.1.4 =
+* Fixed: Redirection to wp-admin when trying to access admin pages directly.
 
-= 1.0.1 =
-* Add automatic redirect for when someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage.
+= 1.1.3 =
+* Handover plugin
 
-= 1.0.2 =
-* Add translations
+= 1.1.2 =
+* More Fixes for php8 warnings 
 
-= 1.0.3 =
-* Add redirect custom field.
-* When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the page you defined on the redirect custom field.
+= 1.1.1 =
+* Fix php8 warnings 
+
+= 1.1.0 =
+* Update WordPress API settings
+
+= 1.0.9 =
+* fix security issue
+
+= 1.0.8 =
+* fix security issue
+
+= 1.0.7 =
+* fix missing register_setting on the add_settings_field
+
+= 1.0.6 =
+* fix suppressed warning
+
+= 1.0.5 =
+* add site URL before the new redirect input field
 
 = 1.0.4 =
 * Add redirect custom field.
 * Better instructions in how to use the redirect field
 
-= 1.0.5 =
-* add site URL before the new redirect input field
+= 1.0.3 =
+* Add redirect custom field.
+* When someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the page you defined on the redirect custom field.
 
-= 1.0.6 =
-* fix suppressed warning
+= 1.0.2 =
+* Add translations
 
-= 1.0.7 =
-* fix missing register_setting on the add_settings_field
+= 1.0.1 =
+* Add automatic redirect for when someone tries to access the wp-login.php page or the wp-admin directory while not logged in will be redirected to the website homepage.
 
-= 1.0.8 =
-* fix security issue
-
-= 1.0.9 =
-* fix security issue
-
-= 1.1.0 =
-* Update WordPress API settings
-
-= 1.1.1 =
-* Fix php8 warnings 
-
-= 1.1.2 =
-* More Fixes for php8 warnings 
-
-= 1.1.3 =
-* Handover plugin
+= 1.0.0 =
+* Initial version.
