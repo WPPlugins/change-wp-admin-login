@@ -383,19 +383,34 @@ if ( defined( 'ABSPATH' ) && ! class_exists( 'Change_WP_Admin_Login' ) ) {
 		}
 
 		public function filter_wp_login_php( $url, $scheme = null ) {
-			if ( strpos( $url, 'wp-login.php' ) !== false ) {
+			$current_url = isset( $_SERVER['PHP_SELF'] ) ? sanitize_text_field( wp_unslash( $_SERVER['PHP_SELF'] ) ) : '';
+			if ( is_int( strpos( $url, 'wp-login.php' ) ) || is_int( strpos( $url, 'wp-login' ) ) ) {
 				if ( is_ssl() ) {
 					$scheme = 'https';
 				}
-
 				$args = explode( '?', $url );
-
 				if ( isset( $args[1] ) ) {
-					parse_str( $args[1], $args );
+					wp_parse_str( $args[1], $args );
 					$url = add_query_arg( $args, $this->new_login_url( $scheme ) );
 				} else {
 					$url = $this->new_login_url( $scheme );
 				}
+			}
+
+			if ( ! is_int( strpos( $current_url, 'wp-admin' ) ) ) {
+				return $url;
+			}
+
+			if( ! function_exists( 'is_user_logged_in' ) ) {
+				return $url;
+			}
+
+			if ( ! is_user_logged_in() ) {
+				$redirect_url = get_option( 'rwl_redirect_field', '/' );
+				if ( is_null( $redirect_url ) ) {
+					$redirect_url = '';
+				}
+				return '/' . $redirect_url;
 			}
 
 			return $url;
