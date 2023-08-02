@@ -4,7 +4,7 @@ Contributors:      wpexpertsio
 Author: wpexpertsio
 Requires at least: 4.5
 Tested up to:      6.2.2
-Stable tag:        1.1.6
+Stable tag:        1.1.7
 License:           GPL-2.0+
 
 
