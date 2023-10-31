@@ -4,7 +4,7 @@ Contributors:      wpexpertsio
 Author: wpexpertsio
 Requires at least: 4.5
 Tested up to:      6.3
-Stable tag:        1.1.7
+Stable tag:        1.1.8
 License:           GPL-2.0+
 
 
@@ -89,11 +89,10 @@ No, BuddyPress has its own wp-admin redirect functions.
 
 == Changelog ==
 
-= 1.1.7.1 =
-Fixed: Redirect was not working in some cases.
-
+= 1.1.8 =
+* Fixed: compatibility issues with WPForms, WordFence 
 = 1.1.7 =
-Fixed: Redirection to wp-admin when trying to access admin pages directly.
+* Fixed: Redirection to wp-admin when trying to access admin pages directly.
 
 = 1.1.6 =
 * Fixed: The recent commit has been reverted to address conflicts in various cases
