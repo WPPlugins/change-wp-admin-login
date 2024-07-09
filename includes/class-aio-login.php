@@ -173,13 +173,22 @@ if ( ! class_exists( 'AIO_Login\\AIO_Login' ) ) {
 		public function upgrader_process_complete( $upgrader, $options ) {
 			if ( isset( $options['action'] ) && isset( $options['type'] ) && 'update' === $options['action'] && 'plugin' === $options['type'] ) {
 				$plugin_basename = 'change-wp-admin-login/change-wp-admin-login.php';
-				if ( in_array( $plugin_basename, $options['plugins'], true ) ) {
-					$new_version     = '2.0.0';
-					$new_plugin_data = $upgrader->new_plugin_data;
-					if ( $new_version === $new_plugin_data['Version'] ) {
+					$current_plugins = array();
+
+				if ( isset( $options['plugin'] ) ) {
+					$current_plugins = array( $options['plugin'] );
+				}
+
+				if ( isset( $options['plugins'] ) ) {
+					$current_plugins = array( $options['plugins'] );
+				}
+
+				if ( in_array( $plugin_basename, $current_plugins, true ) ) {
+					$run = get_option( 'aio_login__cwpal_enable', false );
+					if ( ! $run ) {
 						update_option( 'aio_login__cwpal_enable', 'on' );
-						$this->activate_plugin();
 					}
+					$this->activate_plugin();
 				}
 			}
 		}
