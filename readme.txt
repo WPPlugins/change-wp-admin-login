@@ -1,4 +1,4 @@
-=== AIO Login — WordPress Login Security Plugin to Protect and Customize WP Admin ===
+=== AIO Login —WordPress Login Security Plugin to Protect and Customize WP Admin ===
 Contributors: wpexpertsio
 Tags: login url, login, wp admin, wp login, custom login
 Requires at least: 4.6

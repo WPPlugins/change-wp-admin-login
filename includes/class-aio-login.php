@@ -93,10 +93,10 @@ if ( ! class_exists( 'AIO_Login\\AIO_Login' ) ) {
 		private function init() {
 			register_activation_hook( AIO_LOGIN__FILE, array( $this, 'activate_plugin' ) );
 			register_uninstall_hook( AIO_LOGIN__FILE, array( self::class, 'uninstall_plugin' ) );
-			add_action( 'upgrader_process_complete', array( $this, 'upgrader_process_complete' ), 10, 2 );
 
 			add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
 			add_action( 'wp_ajax_aio_login', array( $this, 'ajax_handler' ) );
+			add_action( 'init', array( $this, 'if_activation_hook_not_triggered' ) );
 		}
 
 		/**
@@ -144,6 +144,10 @@ if ( ! class_exists( 'AIO_Login\\AIO_Login' ) ) {
 					'user_agent' => 'varchar(255) NOT NULL',
 				)
 			);
+
+			if ( ! get_option( 'aio_login__version' ) ) {
+				update_option( 'aio_login__version', AIO_LOGIN__VERSION );
+			}
 		}
 
 		/**
@@ -164,34 +168,7 @@ if ( ! class_exists( 'AIO_Login\\AIO_Login' ) ) {
 			);
 		}
 
-		/**
-		 * After update complete.
-		 *
-		 * @param \WP_Upgrader $upgrader Upgrader instance.
-		 * @param array        $options Upgrader options.
-		 */
-		public function upgrader_process_complete( $upgrader, $options ) {
-			if ( isset( $options['action'] ) && isset( $options['type'] ) && 'update' === $options['action'] && 'plugin' === $options['type'] ) {
-				$plugin_basename = 'change-wp-admin-login/change-wp-admin-login.php';
-					$current_plugins = array();
 
-				if ( isset( $options['plugin'] ) ) {
-					$current_plugins = array( $options['plugin'] );
-				}
-
-				if ( isset( $options['plugins'] ) ) {
-					$current_plugins = array( $options['plugins'] );
-				}
-
-				if ( in_array( $plugin_basename, $current_plugins, true ) ) {
-					$run = get_option( 'aio_login__cwpal_enable', false );
-					if ( ! $run ) {
-						update_option( 'aio_login__cwpal_enable', 'on' );
-					}
-					$this->activate_plugin();
-				}
-			}
-		}
 
 		/**
 		 * Load textdomain.
@@ -363,6 +340,43 @@ if ( ! class_exists( 'AIO_Login\\AIO_Login' ) ) {
 					);
 				}
 			}
+		}
+
+		/**
+		 * If activation hook not triggered.
+		 */
+		public function if_activation_hook_not_triggered() {
+			if ( is_admin() && 'true' !== get_option( 'aio_login__update' ) ) {
+				Helper::create_table(
+					'login_attempts',
+					array(
+						'user_login' => 'varchar(255) NOT NULL',
+						'ip_address' => 'varchar(255) NOT NULL',
+						'country'    => 'varchar(255) NOT NULL',
+						'city'       => 'varchar(255) NOT NULL',
+						'time'       => 'VARCHAR(255) NOT NULL',
+						'user_agent' => 'varchar(255) NOT NULL',
+						'status'     => 'varchar(255) NOT NULL DEFAULT ""',
+					)
+				);
+				Helper::create_table(
+					'login_lockouts',
+					array(
+						'ip_address' => 'varchar(255) NOT NULL',
+						'country'    => 'varchar(255) NOT NULL',
+						'city'       => 'varchar(255) NOT NULL',
+						'time'       => 'bigint(20) NOT NULL',
+						'user_agent' => 'varchar(255) NOT NULL',
+					)
+				);
+
+				update_option( 'aio_login__update', 'true' );
+			}
+
+			if ( ! get_option( 'aio_login__version' ) ) {
+				update_option( 'aio_login__cwpal_enable', 'on' );
+			}
+
 		}
 
 		/**

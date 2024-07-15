@@ -67,8 +67,9 @@ defined( 'ABSPATH' ) || exit;
 			echo esc_url(
 				add_query_arg(
 					array(
-						'page' => 'aio-login',
-						'tab'  => 'customization',
+						'page'    => 'aio-login',
+						'tab'     => 'login-protection',
+                        'sub-tab' => 'change-login-url',
 					),
 					admin_url( 'admin.php' )
 				)
@@ -154,9 +155,9 @@ defined( 'ABSPATH' ) || exit;
             style="display: flex;justify-content: space-between;align-items: center;width: 100%;height: 100%;"
 		>
 			<div class="aio-login__pro-content">
-				<h2><?php esc_attr_e( 'Get the #1 Most Powerful WordPress Login Plugin Today', 'aio-login' ); ?></h2>
+				<h2><?php esc_attr_e( 'Get the Most Powerful WordPress Login Plugin Today', 'aio-login' ); ?></h2>
 				<p>
-					<?php esc_attr_e( 'Join over 3 million smart website owners who use AIOSEO to improve their website search rankings.', 'aio-login' ); ?>
+					<?php esc_attr_e( 'Join over 90K smart website owners who use AIO Login to improve their WordPress admin login security and customization', 'aio-login' ); ?>
 				</p>
 			</div>
 
