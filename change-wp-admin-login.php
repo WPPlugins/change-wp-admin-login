@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: All In One Login
- * Plugin URI: https://wpexperts.io
- * Author: WPExperts
- * Author URI: https://wpexperts.io
+ * Plugin URI: https://aiologin.com/
+ * Author: AIO Login
+ * Author URI: https://aiologin.com/
  * Description: AIO Login is a top-notch WordPress admin security plugin that empowers you to secure and customize WordPress login page (wp-admin) at the same time. Which means it offers robust security features and extensive customization options.
  * Version: 2.0.0
  * Text Domain: aio-login
