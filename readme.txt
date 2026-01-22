@@ -4,7 +4,7 @@ Tags: login url, login, wp admin, wp login, custom login
 Requires at least: 4.6
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 
 Do you want to secure and customize the WordPress login page? Download the All in One Login plugin for login page security and customization.
@@ -314,6 +314,10 @@ Please report security bugs found in the source code of the Change wp-admin logi
 
 
 == Changelog ==
+= 2.1.1 – Jan 22, 2026 = 
+* Tweak – Added new tab of Integration and WooCommerce integration pro screen.
+* Tweak – Added the hCaptcha Pro screen in the Captcha tab.
+
 = 2.1.0 – Oct 15, 2025 =
 * New – Added User Enumeration Feature 
 * Tweak – Added pro screen of User Enumeration logs in Activity logs 
