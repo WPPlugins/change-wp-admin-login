@@ -2,9 +2,9 @@
 Contributors: wpexpertsio
 Tags: login url, login, wp admin, wp login, custom login
 Requires at least: 4.6
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 
 Do you want to secure and customize the WordPress login page? Download the All in One Login plugin for login page security and customization.
@@ -34,7 +34,6 @@ From changing the WP-Admin URL to integrating Google reCAPTCHA, **AIO Login prov
 Isn’t that amazing? Wait until you see its features❕ 😃 🚀
 
 
-
 ==Key Features Our Users 🤍 About All In One Login ==
 
 The All in One Login plugin includes all the essential features that ensure the best WordPress login protection and customization.
@@ -53,6 +52,9 @@ Secure your site by changing the default WP-Admin URL. Hide the WordPress login 
 
 Prevent brute-force attacks by limiting failed login attempts. Lock out users after multiple failures and safeguard your WP-Admin with this WordPress limit login attempts plugin.
 
+**✔️ Login Redirection [Free + Pro]**
+
+Control where users are redirected after login and logout by creating custom redirection rules for all users, user roles, or specific users.
 
 **✔️ Login Page Customizer**
 
@@ -164,7 +166,7 @@ Enable 150+ million Discord users, gaming communities, and Discord servers to lo
 
 LINE has around 184 monthly active users worldwide, which is a great option for websites targeting international audiences.
 
-### 9 Key Reasons to Choose All In One Login for WP Login Security and Customization 😎
+### 10 Key Reasons to Choose All In One Login for WP Login Security and Customization 😎
 
 **⚡ Reason #1: Greater Security for Your WP-Admin**
 
@@ -231,8 +233,6 @@ Prevent spam and unauthorized logins with Google reCAPTCHA integration.
 * **User Enumeration:** Prevent your usernames & ID's from millicious attacks.
 
 * **Enhanced Security:** Protect against automated attacks.
-
-
 
 **⚡ Reason #5: Comprehensive Activity Monitoring**
 
@@ -314,6 +314,21 @@ Stay informed about security events with instant notifications to your favorite 
 
 * **JSON Format:** Structured data for easy integration and automation
 
+**⚡ Reason #10: Create Personalized Login Experiences**
+
+Control where users are redirected after login or logout to deliver a more streamlined and personalized user experience.
+
+* **Login Redirects:** Send users to custom pages immediately after login.
+
+* **Logout Redirects:**Redirect users to specific destinations after logout.
+
+* **Role-Based Rules:** Create unique destinations for different user roles.
+
+* **User-Specific Redirects:** Configure redirects for individual users.
+
+* **Fallback Protection:** Ensure users always reach a valid destination, even if a target URL becomes unavailable.
+
+
 == Try Our Other Awesome WordPress Plugins ==
 
 * **[Gutena Forms](https://wordpress.org/plugins/gutena-forms/)**: Create modern, responsive contact forms directly in the Gutenberg block editor. Add advanced fields, protect against spam with reCAPTCHA and Cloudflare Turnstile, manage form entries, and more.
@@ -374,6 +389,9 @@ The plugin includes Cloudflare Turnstile integration, a privacy-friendly captcha
 = What 2FA methods does All In One Login support? =
 We offer multiple 2FA options: Email-based OTP (one-time passwords), Authenticator App support (Google Authenticator, Microsoft Authenticator, Authy), backup codes for emergency access, and trusted device recognition.
 
+=Can I redirect different users to different pages after login?=
+Yes. AIO Login allows you to create custom redirection rules based on All Users, User Roles, or Specific Users. This enables you to send customers, subscribers, members, administrators, or individual users to different pages after login or logout. You can also configure rule priorities to control which redirection rule is applied when multiple conditions match.
+
 = Can I customize my WordPress login page design? =
 Absolutely! All In One Login includes a visual customizer with live preview. You can choose from 9 pre-built templates, upload logos, change colors, customize backgrounds, select from 1,900+ Google Fonts, and add custom CSS, all without coding.
 
@@ -428,6 +446,12 @@ Please report security bugs found in the source code of the Change wp-admin logi
 
 
 == Changelog ==
+
+= 2.3.0 - June 08, 2026 =
+* NEW – Introduced Login Redirection, allowing users to create personalized login and logout redirection rules.
+* FIX – Resolved a CSS issue affecting the WordPress login page.
+* FIX - Resolved a PHP warning related to the Template Grid customization control when rendering login customization templates.
+
 = 2.2.0 – May 01, 2026 = 
 * New – Introduced Real-Time Customizer for login form customization.
 * Tweak – Added the Pro screen of Discord and GitHub in Social Login.
