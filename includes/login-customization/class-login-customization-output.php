@@ -15,13 +15,6 @@ if ( ! class_exists( 'AIO_Login\\Login_Customization\\Login_Customization_Output
 	 */
 	class Login_Customization_Output {
 		/**
-		 * Custom CSS.
-		 *
-		 * @var string Custom CSS.
-		 */
-		private $custom_css;
-
-		/**
 		 * Logo.
 		 *
 		 * @var int $logo Logo.
@@ -87,10 +80,134 @@ if ( ! class_exists( 'AIO_Login\\Login_Customization\\Login_Customization_Output
 			$this->logo             = Login_Customization::file_exists( $this->logo, true );
 			$this->background_image = Login_Customization::file_exists( $this->background_image );
 
-			$this->custom_css = get_option( 'aio_login_custom-css', '' );
-
 			add_action( 'login_enqueue_scripts', array( $this, 'login_output' ), 15 );
+			add_action( 'login_enqueue_scripts', array( $this, 'enqueue_login_language_switcher_layout' ), 1000 );
+			add_action( 'login_footer', array( $this, 'print_login_language_switcher_move_script' ), 999 );
 			add_filter( 'login_headerurl', array( $this, 'login_header_url' ) );
+			add_filter( 'login_headertext', array( $this, 'login_header_text' ) );
+		}
+
+		/**
+		 * Core prints the language switcher after #login closes. Move it into the login panel and keep one row (icon + select + button).
+		 *
+		 * @return void
+		 */
+		public function enqueue_login_language_switcher_layout() {
+			$css = '
+body.login:not(.interim-login) #login > .language-switcher,
+body.login:not(.interim-login) #loginform > .language-switcher,
+body.login:not(.interim-login) #lostpasswordform > .language-switcher,
+body.login:not(.interim-login) #registerform > .language-switcher {
+	margin: 0 auto !important;
+	padding: 12px 0 8px !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box !important;
+}
+body.login:not(.interim-login) #login > .language-switcher form#language-switcher,
+body.login:not(.interim-login) #loginform > .language-switcher form#language-switcher,
+body.login:not(.interim-login) #lostpasswordform > .language-switcher form#language-switcher,
+body.login:not(.interim-login) #registerform > .language-switcher form#language-switcher {
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: wrap !important;
+	align-items: center !important;
+	justify-content: center !important;
+	row-gap: 8px !important;
+	column-gap: 8px !important;
+	margin: 0 auto !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box !important;
+}
+body.login:not(.interim-login) #login > .language-switcher label,
+body.login:not(.interim-login) #loginform > .language-switcher label,
+body.login:not(.interim-login) #lostpasswordform > .language-switcher label,
+body.login:not(.interim-login) #registerform > .language-switcher label {
+	display: inline-flex !important;
+	align-items: center !important;
+	margin: 0 !important;
+	flex: 0 0 auto !important;
+}
+body.login:not(.interim-login) form#language-switcher select,
+body.login:not(.interim-login) #login > .language-switcher select,
+body.login:not(.interim-login) #loginform > .language-switcher select,
+body.login:not(.interim-login) #lostpasswordform > .language-switcher select,
+body.login:not(.interim-login) #registerform > .language-switcher select {
+	line-height: 1.8 !important;
+	height: auto !important;
+	vertical-align: middle !important;
+	margin: 0 !important;
+	/* Grow to fill the row when there is room, but always allow full-width wrapping instead of clipping text. */
+	flex: 1 1 200px !important;
+	min-width: 200px !important;
+	max-width: 100% !important;
+	width: auto !important;
+	align-self: center !important;
+	padding-right: 2.25rem !important;
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2350575e%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226,9 12,15 18,9%22/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 0.65rem center !important;
+	background-size: 1rem !important;
+	-webkit-appearance: none !important;
+	appearance: none !important;
+}
+body.login:not(.interim-login) form#language-switcher input[type="submit"].button,
+body.login:not(.interim-login) #login > .language-switcher .button,
+body.login:not(.interim-login) #loginform > .language-switcher .button,
+body.login:not(.interim-login) #lostpasswordform > .language-switcher .button,
+body.login:not(.interim-login) #registerform > .language-switcher .button {
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	height: auto !important;
+	min-height: 36px !important;
+	margin: 0 !important;
+	flex: 0 0 auto !important;
+	flex-grow: 0 !important;
+	align-self: center !important;
+	display: inline-block !important;
+	float: none !important;
+	white-space: nowrap !important;
+	padding: 0 14px !important;
+	font-size: 13px !important;
+	line-height: 2.15384615 !important;
+	box-sizing: border-box !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+';
+			wp_add_inline_style( 'login', $css );
+		}
+
+		/**
+		 * Relocate .language-switcher into the login UI (after footer links, or inside the form for template-09 grid).
+		 *
+		 * @return void
+		 */
+		public function print_login_language_switcher_move_script() {
+			if ( ! empty( $GLOBALS['interim_login'] ) ) {
+				return;
+			}
+			if ( function_exists( '\AIO_Login\Login_Customization\aio_login_is_login_customizer_preview_request' )
+				&& \AIO_Login\Login_Customization\aio_login_is_login_customizer_preview_request() ) {
+				return;
+			}
+			$script = $this->get_login_language_switcher_move_script();
+			if ( function_exists( 'wp_print_inline_script_tag' ) ) {
+				wp_print_inline_script_tag( $script );
+			} else {
+				echo '<script>' . $script . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+		}
+
+		/**
+		 * Inline script: move language switcher node once DOM is ready.
+		 *
+		 * @return string
+		 */
+		private function get_login_language_switcher_move_script() {
+			return "document.addEventListener('DOMContentLoaded',function(){var login=document.getElementById('login');if(!login){return;}var ls=document.querySelector('body.login .language-switcher');var moveLs=!!ls&&!login.contains(ls);if(document.body.classList.contains('aio-login__template-01')){var f01=document.getElementById('loginform')||document.getElementById('lostpasswordform')||document.getElementById('registerform');if(f01){var n01=document.getElementById('nav');var b01=document.getElementById('backtoblog');if(n01&&!f01.contains(n01)){f01.appendChild(n01);}if(b01&&!f01.contains(b01)){f01.appendChild(b01);}if(moveLs){f01.appendChild(ls);}}else if(moveLs){login.appendChild(ls);}if(!login.querySelector('.aio-login__template-01-scroll')){var pane=document.createElement('div');pane.className='aio-login__template-01-scroll';Array.prototype.slice.call(login.children).forEach(function(n){pane.appendChild(n);});login.insertBefore(pane,login.firstChild);}return;}if(!moveLs){return;}if(document.body.classList.contains('aio-login__template-09')){var pf=document.getElementById('loginform')||document.getElementById('lostpasswordform')||document.getElementById('registerform');if(pf){pf.appendChild(ls);}else{login.appendChild(ls);}return;}var bb=document.getElementById('backtoblog');var nav=document.getElementById('nav');var anchor=(bb&&login.contains(bb))?bb:((nav&&login.contains(nav))?nav:null);if(anchor&&anchor.parentNode){if(anchor.nextSibling){anchor.parentNode.insertBefore(ls,anchor.nextSibling);}else{anchor.parentNode.appendChild(ls);}}else{login.appendChild(ls);}});";
 		}
 
 		/**
@@ -99,40 +216,49 @@ if ( ! class_exists( 'AIO_Login\\Login_Customization\\Login_Customization_Output
 		public function login_output() {
 			$custom_css = '';
 
-			if ( ! empty( $this->logo ) ) {
+			$disable_logo = get_option( 'aio_login_disable_logo', false );
+			$logo_hidden  = ( true === $disable_logo || 1 === $disable_logo || '1' === $disable_logo || 'on' === strtolower( (string) $disable_logo ) );
+
+			if ( ! $logo_hidden && ! empty( $this->logo ) ) {
 				$custom_css .= '
-					.login h1 a {
+					.login .wp-login-logo a {
 						background-image: url(' . esc_url( $this->logo ) . ');
 						background-size: contain;
 					}
 				';
 			}
 
-			if ( ! empty( $this->logo_width ) ) {
+			if ( ! $logo_hidden && ! empty( $this->logo_width ) ) {
 				$custom_css .= '
-					.login h1 a {
+					.login .wp-login-logo a {
 						width: ' . esc_attr( $this->logo_width ) . 'px;
 					}
 				';
 			}
 
-			if ( ! empty( $this->logo_height ) ) {
+			if ( ! $logo_hidden && ! empty( $this->logo_height ) ) {
 				$custom_css .= '
-					.login h1 a {
+					.login .wp-login-logo a {
 						height: ' . esc_attr( $this->logo_height ) . 'px;
 					}
 				';
 			}
 
-			if ( ! empty( $this->logo_margin_bottom ) ) {
+			if ( ! $logo_hidden && ! empty( $this->logo_margin_bottom ) ) {
 				$custom_css .= '
-					.login h1 a {
+					.login .wp-login-logo a {
 						margin-bottom: ' . esc_attr( $this->logo_margin_bottom ) . 'px;
 					}
 				';
 			}
 
-			if ( ! empty( $this->background_color ) ) {
+			// Skip default gray only when selected template uses a dark body (option slugs for template-02/05/08).
+			$dark_template_slugs = array( 'template-2', 'template-4', 'template-7' );
+			$tpl_key             = get_option( 'aio_login__customization_templates', 'default' );
+			$is_dark_body        = in_array( (string) $tpl_key, $dark_template_slugs, true );
+			$bg_trim             = trim( (string) $this->background_color );
+			$is_default_wp_gray  = ( '' !== $bg_trim && 0 === strcasecmp( $bg_trim, '#f1f1f1' ) );
+			if ( ! empty( $this->background_color ) && ( ! $is_default_wp_gray || ! $is_dark_body ) ) {
 				$custom_css .= '
 					body.login {
 						background-color: ' . esc_attr( $this->background_color ) . ';
@@ -152,14 +278,27 @@ if ( ! class_exists( 'AIO_Login\\Login_Customization\\Login_Customization_Output
 				';
 			}
 
-			if ( ! empty( $this->custom_css ) ) {
-				$custom_css .= $this->custom_css;
-			}
-
 			$custom_css = apply_filters( 'aio_login__custom_css', $custom_css );
 
 			if ( ! empty( $custom_css ) ) {
-				wp_add_inline_style( 'login', $custom_css );
+				// Print on the AIO template handle when present so rules win over template .css (e.g. template-09
+				// logo 100px !important). Inline on `login` loads before aio-login-*-template and was overridden.
+				$handle = 'login';
+				if ( wp_style_is( 'aio-login-pro-template', 'enqueued' ) ) {
+					$handle = 'aio-login-pro-template';
+				} elseif ( wp_style_is( 'aio-login-free-template', 'enqueued' ) ) {
+					$handle = 'aio-login-free-template';
+				}
+				/**
+				 * Style handle for merged login customization CSS (free base + aio_login__custom_css filter).
+				 *
+				 * @param string $handle      Registered style handle.
+				 * @param string $custom_css  Full CSS string about to be printed.
+				 */
+				$handle = apply_filters( 'aio_login__custom_css_style_handle', $handle, $custom_css );
+				if ( is_string( $handle ) && '' !== $handle ) {
+					wp_add_inline_style( $handle, $custom_css );
+				}
 			}
 		}
 
@@ -175,6 +314,17 @@ if ( ! class_exists( 'AIO_Login\\Login_Customization\\Login_Customization_Output
 				$url = $this->logo_url;
 			}
 			return $url;
+		}
+
+		/**
+		 * Login logo link text (core prints this inside the anchor; also used for accessibility).
+		 *
+		 * @param string $text Default text from core.
+		 * @return string
+		 */
+		public function login_header_text( $text ) {
+			$custom = get_option( 'aio_login_logo_title', '' );
+			return ! empty( $custom ) ? sanitize_text_field( $custom ) : $text;
 		}
 
 		/**

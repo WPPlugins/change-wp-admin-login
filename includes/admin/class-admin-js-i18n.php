@@ -1,0 +1,783 @@
+<?php
+/**
+ * Auto-generated admin JS/Vue i18n string catalog.
+ *
+ * @package AIO_Login\Admin
+ */
+
+namespace AIO_Login\Admin;
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! class_exists( __NAMESPACE__ . '\Admin_JS_I18n' ) ) {
+	/**
+	 * Admin_JS_I18n
+	 */
+	class Admin_JS_I18n {
+
+		/**
+		 * Get English->translated map for admin JS.
+		 *
+		 * Reads the plugin .mo directly so translations apply even when WP JIT
+		 * textdomain loading has not registered the domain yet.
+		 *
+		 * @return array<string, string>
+		 */
+		public static function get_map() {
+			$domain = 'change-wp-admin-login';
+			$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+
+			self::ensure_textdomain_loaded( $domain, $locale );
+
+			$map = array();
+
+			// Loco-friendly catalog (__()) first.
+			if ( class_exists( __NAMESPACE__ . '\Admin_I18n' ) ) {
+				$loco = Admin_I18n::strings();
+				if ( is_array( $loco ) ) {
+					foreach ( $loco as $english => $translated ) {
+						if ( is_string( $english ) && '' !== $english && is_string( $translated ) && '' !== $translated ) {
+							$map[ $english ] = $translated;
+						}
+					}
+				}
+			}
+
+			// Direct .mo parse wins when present (covers JIT / missing textdomain cases).
+			$mo_map = self::load_mo_translations( $domain, $locale );
+			foreach ( $mo_map as $english => $translated ) {
+				if ( ! is_string( $english ) || '' === $english || ! is_string( $translated ) || '' === $translated ) {
+					continue;
+				}
+				$map[ $english ] = $translated;
+				// Legacy catalogs stored HTML entities in msgids — also index decoded keys for JS lookup.
+				$decoded = html_entity_decode( $english, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				if ( $decoded !== $english ) {
+					$map[ $decoded ] = html_entity_decode( $translated, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				}
+				// Tooltips look up <p>…</p> while .mo often stores plain msgid — alias both ways.
+				if ( 0 !== strpos( $english, '<p>' ) ) {
+					$html_key = '<p>' . $english . '</p>';
+					if ( ! isset( $map[ $html_key ] ) || $map[ $html_key ] === $html_key ) {
+						$map[ $html_key ] = '<p>' . $translated . '</p>';
+					}
+				}
+			}
+			// Drop identity "translations" from Admin_I18n when a real MO hit exists for the unwrapped string.
+			foreach ( $map as $english => $translated ) {
+				if ( $translated !== $english ) {
+					continue;
+				}
+				if ( preg_match( '#^<p>(.*)</p>$#s', $english, $m ) && isset( $mo_map[ $m[1] ] ) && '' !== $mo_map[ $m[1] ] ) {
+					$map[ $english ] = '<p>' . $mo_map[ $m[1] ] . '</p>';
+				}
+			}
+			foreach ( self::get_strings() as $string ) {
+				if ( isset( $map[ $string ] ) && '' !== $map[ $string ] ) {
+					continue;
+				}
+				if ( isset( $mo_map[ $string ] ) && '' !== $mo_map[ $string ] ) {
+					$map[ $string ] = $mo_map[ $string ];
+					continue;
+				}
+				// Leave English; do not call dynamic translate()/__() (Plugin Check / AIOL-770).
+				$map[ $string ] = $string;
+			}
+
+			/**
+			 * Filter the admin Vue/JS English→translated map.
+			 *
+			 * @param array<string, string> $map    Translation map.
+			 * @param string                $locale Active locale.
+			 */
+			return apply_filters( 'aio_login_admin_js_i18n_map', $map, $locale );
+		}
+
+		/**
+		 * @param string $domain Text domain.
+		 * @param string $locale Locale.
+		 * @return array<string, string>
+		 */
+		private static function load_mo_translations( $domain, $locale ) {
+			$candidates = array();
+			if ( defined( 'WP_LANG_DIR' ) ) {
+				$candidates[] = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale . '.mo';
+				$candidates[] = WP_LANG_DIR . '/' . $domain . '-' . $locale . '.mo';
+			}
+			$candidates[] = AIO_LOGIN__DIR_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
+			if ( false !== strpos( $locale, '_' ) ) {
+				$short = strtok( $locale, '_' );
+				if ( defined( 'WP_LANG_DIR' ) ) {
+					$candidates[] = WP_LANG_DIR . '/plugins/' . $domain . '-' . $short . '.mo';
+				}
+				$candidates[] = AIO_LOGIN__DIR_PATH . 'languages/' . $domain . '-' . $short . '.mo';
+			}
+
+			foreach ( $candidates as $mofile ) {
+				if ( ! is_readable( $mofile ) ) {
+					continue;
+				}
+				$parsed = self::parse_mo_file( $mofile );
+				if ( ! empty( $parsed ) ) {
+					return $parsed;
+				}
+			}
+			return array();
+		}
+
+		/**
+		 * @param string $path Path.
+		 * @return array<string, string>
+		 */
+		private static function parse_mo_file( $path ) {
+			$data = file_get_contents( $path );
+			if ( false === $data || strlen( $data ) < 28 ) {
+				return array();
+			}
+			$header = unpack( 'Vmagic/Vrevision/Vcount/Vot/Vtt', substr( $data, 0, 20 ) );
+			if ( empty( $header ) || 0x950412de !== (int) $header['magic'] ) {
+				return array();
+			}
+			$count = (int) $header['count'];
+			$ot    = (int) $header['ot'];
+			$tt    = (int) $header['tt'];
+			$map   = array();
+			for ( $i = 0; $i < $count; $i++ ) {
+				$o = unpack( 'Vlen/Voff', substr( $data, $ot + ( $i * 8 ), 8 ) );
+				$t = unpack( 'Vlen/Voff', substr( $data, $tt + ( $i * 8 ), 8 ) );
+				if ( empty( $o ) || empty( $t ) ) {
+					continue;
+				}
+				$id  = substr( $data, $o['off'], $o['len'] );
+				$str = substr( $data, $t['off'], $t['len'] );
+				if ( false === $id || false === $str || '' === $id ) {
+					continue;
+				}
+				if ( false !== strpos( $id, "\0" ) ) {
+					$id = strtok( $id, "\0" );
+				}
+				if ( false !== strpos( $str, "\0" ) ) {
+					$str = strtok( $str, "\0" );
+				}
+				$map[ $id ] = $str;
+			}
+			return $map;
+		}
+
+		/**
+		 * @param string $domain Text domain.
+		 * @param string $locale Locale.
+		 */
+		private static function ensure_textdomain_loaded( $domain, $locale ) {
+			$mofile = AIO_LOGIN__DIR_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
+			if ( is_readable( $mofile ) ) {
+				load_textdomain( $domain, $mofile );
+			}
+		}
+
+		/**
+		 * Source strings (extracted from Vue/JS).
+		 *
+		 * @return string[]
+		 */
+		public static function get_strings() {
+			return array(
+				'"guest" instead of using one of the existing user.',
+				'...',
+				'0.5 (Default)',
+				'1. Register your site and get the keys →',
+				'2. Need help creating keys? →',
+				'2FA Authentication',
+				'2FA Authenticator',
+				'3. After getting the Google reCAPTCHA Site Key and Secret Key, click Next to input these credentials.',
+				'3. Once you have your keys, click Next to enter them.',
+				'4 digits',
+				'6 digits',
+				'8 digits',
+				'AIO Login',
+				'AIO Login Dashboard',
+				'AIO Login Pro Installation and Activation Guide',
+				'AIO Login sections',
+				'Account SID',
+				'Actions',
+				'Activity Logs',
+				'Add New Redirect Rule',
+				'Add a custom logo to your login page.',
+				'Add extra security with 2FA using authenticator apps (TOTP) or email verification for safer user logins.',
+				'Afrikaans',
+				'All Users',
+				'All-In-One Login',
+				'Allow trusted IPs and block suspicious ones to control access and protect your login page from unauthorized users.',
+				'Allow users to log in using their Discord account for quick authentication.',
+				'Allow users to log in using their GitHub account for developer-friendly authentication.',
+				'Allow users to log in using their Google account for faster, secure access.',
+				'Allow users to log in using their Line account for quick and simple authentication.',
+				'Allow users to log in with Google, Microsoft, Facebook, Line, GitHub, or Discord. Enable on WooCommerce login, registration, and checkout pages.',
+				'Allow users to sign in instantly with a secure one-time link sent to their email.',
+				'Allow users to sign in securely without a password using a one-time code sent to their email address',
+				'Allow users to sign in with a one-time verification code sent to their email address.',
+				'Allow users to sign in with a one-time verification code sent via SMS (requires Twilio).',
+				'Allow users to sign in with an SMS code via Twilio. Requires AIO Login Pro and Twilio credentials.',
+				'Allow users to verify login using an authenticator app such as Google Authenticator.',
+				'Allowed countries',
+				'Always included. Alerts when an IP or user is locked out after failed logins.',
+				'Amharic',
+				'Apple',
+				'Arabic',
+				'Are you sure you want to delete this log entry?',
+				'Armenian',
+				'Attackers often try exploits on /wp-login or /wp-admin as a default login URL for WordPress. Change it to avoid these attacks and have an easily memorizable login URL.',
+				'Auth Token',
+				'Authenticator App (TOTP)',
+				'Auto (Browser language)',
+				'Azerbaijani',
+				'Back',
+				'Background',
+				'Background Color',
+				'Background Image',
+				'Basque',
+				'Bengali',
+				'Blacklist',
+				'Blacklist mode - block access to specific IPs, allow all others',
+				'Block IP Address',
+				'Block IP functionality will be implemented in the next update.',
+				'Block Message',
+				'Block commonly used or custom usernames to prevent brute-force attacks and strengthen login security.',
+				'Block duration (minutes)',
+				'Blocking WordPress IP Addresses',
+				'Blocks unauthorized access to WordPress REST API user endpoints.',
+				'Bulgarian',
+				'Button clicked:',
+				'By default your WordPress login can be accessed by any IP or user. You can use this feature to allow login only for specific IPs or users in order to prevent brute-force attacks or malicious login attempts.',
+				'Cancel',
+				'Captcha',
+				'Captcha Settings',
+				'Captcha settings',
+				'Catalan',
+				'Change wp-admin login',
+				'Change your WP-Admin Login URL',
+				'Checkout',
+				'Chinese (Hong Kong)',
+				'Chinese (Simplified)',
+				'Chinese (Traditional)',
+				'Choose Picture',
+				'Choose a destination...',
+				'Choose countries...',
+				'Choose from pre-designed login templates to quickly apply a professional look.',
+				'Choose reCAPTCHA version:',
+				'Choose roles...',
+				'Choose users...',
+				'Choose what determines this redirect.',
+				'City',
+				'Clear all',
+				'Click Here',
+				'Cloudflare Turnstile',
+				'Cloudflare turnstile',
+				'Compact',
+				'Complete the captcha challenge above, then click Test Connection again.',
+				'Condition',
+				'Condition Type',
+				'Condition Value',
+				'Configuration',
+				'Configure',
+				'Configure alerts for security events such as lockouts, failed logins, and other activity so you can respond quickly.',
+				'Configure how you want to be notified about login activity and security-related events.',
+				'Configure how you want to receive alerts about security events on your website.',
+				'Configure the settings for your Google reCAPTCHA integration.',
+				'Confirm Delete',
+				'Connect with Slack',
+				'Connected with Slack successfully.',
+				'Connection Verified',
+				'Connection test failed. Please check your keys and try again.',
+				'Control site access by blocking or allowing specific IP addresses using whitelist or blacklist mode.',
+				'Could not save fallback settings.',
+				'Could not save settings. Please try again.',
+				'Could not save the rule. Please check the form and try again.',
+				'Country',
+				'Create a passwordless login link that you can share with other people. You can set the link’s lifespan and the maximum usage limit to prevent abuse.',
+				'Create a temporary login link that you can share with other people. You can set the link’s lifespan and the maximum usage limit to prevent abuse.',
+				'Create an incoming webhook in your Slack app settings and paste the URL here.',
+				'Croatian',
+				'Custom Login URL',
+				'Custom URL',
+				'Custom Webhook URL',
+				'Customize Design',
+				'Customize Now',
+				'Customize the login page background with images, colors, or slideshows.',
+				'Customize Your WP Login',
+				'Customize your',
+				'Customize your login page with templates, fonts, and styling options to match your brand and improve UX.',
+				'Personalize your login page with real-time customization and instant preview.',
+				'Czech',
+				'Danish',
+				'Date & Time',
+				'Date:',
+				'Days',
+				'Default Dashboard',
+				'Default country code',
+				'Define role-based or user-based destinations after login and logout to guide users to the right pages.',
+				'Delete button clicked for log ID:',
+				'Delete this rule?',
+				'Disable Common Usernames',
+				'Disable WP Core Author Sitemaps',
+				'Dismiss',
+				'Duration must be between 1 and 365 days.',
+				'Dutch',
+				'Edit',
+				'Edit Redirect Rule',
+				'Email Login Link',
+				'Email OTP Login',
+				'Email One-Time Code',
+				'Enable',
+				'Enable CAPTCHAs to block bots and spam.',
+				'Enable Login Link',
+				'Enable Login Redirection',
+				'Enable Protection',
+				'Enable Temp Access',
+				'Enable Time-based One-Time Password (TOTP) authentication. Users can use apps like Google Authenticator, Authy, or Microsoft Authenticator to generate verification codes.',
+				'Enable WooCommerce integration to secure user interactions with Social Login and CAPTCHA.',
+				'Enable custom redirection rules for login and logout actions.',
+				'Enable one-click login via Discord.',
+				'Enable one-click login via Facebook accounts.',
+				'Enable one-click login via GitHub.',
+				'Enable one-click login via Google accounts.',
+				'Enable one-click login via Line accounts.',
+				'Enable one-click login via Microsoft accounts.',
+				'Enable secure Captcha in WooCommerce with social login features.',
+				'Enable this to send a one-time verification code via email when users log in. This adds an extra layer of security by requiring email verification.',
+				'Enable to add OTP verification for stronger login security.',
+				'Enable to allow secure passwordless login links.',
+				'Enable to allow users temporary admin access securely.',
+				'Enable to apply login & logout redirect rules.',
+				'Enable to control access using whitelist or blacklist.',
+				'Enable to customize your admin login URL.',
+				'Enable to hide usernames to strengthen site security.',
+				'Enable to monitor username discovery attempts securely.',
+				'Enable to prevent use of common usernames.',
+				'Enable to restrict repeated login attempts per IP.',
+				'Enable to set rules to improve user password security.',
+				'Enable to track failed logins to spot potential threats.',
+				'Enable to view logs of locked-out users and attempts.',
+				'IP geolocation (country / city)',
+				'IP geolocation disabled.',
+				'IP geolocation enabled.',
+				'Pro feature. Off by default. When enabled, visitor IPs from failed logins and lockouts are sent to ipapi.co to look up approximate country and city.',
+				'Enable users to log in using their Microsoft account for fast and secure authentication.',
+				'Enabling Limit Login Attempts',
+				'Enforce custom password rules for registrations and resets to ensure strong credentials.',
+				'English',
+				'Enter Secret Key',
+				'Enter Site Key',
+				'Enter both site key and secret key before testing.',
+				'Enter the endpoint URL where you want to receive security notifications. We\'ll send a POST request with event details.',
+				'Enter your Cloudflare Turnstile details.',
+				'Enter your credentials for Google reCAPTCHA to authenticate and configure the login process.',
+				'Enter your hCaptcha details.',
+				'Entry Details:',
+				'Enumeration Attempts Logs',
+				'Error deleting log entry.',
+				'Error deleting log:',
+				'Error fetching log details:',
+				'Error installing/activating WooCommerce:',
+				'Error loading cached settings:',
+				'Error loading initial settings:',
+				'Error loading providers:',
+				'Error loading settings:',
+				'Error refreshing configured providers:',
+				'Error saving Turnstile settings.',
+				'Error saving WooCommerce settings:',
+				'Error saving WooCommerce toggle:',
+				'Error saving hCaptcha settings.',
+				'Error saving settings.',
+				'Error saving settings. Please try again.',
+				'Error updating WooCommerce integration. Please try again.',
+				'Estonian',
+				'Event Settings',
+				'Expiration (minutes)',
+				'Facebook',
+				'Facebook Social Login App',
+				'Failed',
+				'Failed Login Attempts',
+				'Failed Login Attempts Logs',
+				'Failed Logins',
+				'Failed to install/activate WooCommerce',
+				'Failed to install/activate WooCommerce. Please try again.',
+				'Failed to save settings',
+				'Fallback Redirection',
+				'Fallback settings saved.',
+				'Features 👑',
+				'Filipino',
+				'Finished',
+				'Finnish',
+				'Flexible',
+				'French',
+				'Galician',
+				'Generate secure temporary access links so users can log in without passwords, ensuring quick and controlled access.',
+				'Generic Login & Registration Errors',
+				'Georgian',
+				'German',
+				'Get AIO Login Pro',
+				'Unlock More Power with Pro',
+				'Upgrade to PRO',
+				'Powerful security, integrations, and customization features designed to give you complete control over your login experience.',
+				'Multisite Compatibility',
+				'Social Logins',
+				'Authenticator App 2FA',
+				'Real-Time Customer Templates & Fonts',
+				'Get Business Plan Now',
+				'Get Pro',
+				'Get the Most Powerful WordPress Login Plugin Today',
+				'Getting Started',
+				'Go Unlimited with AIO Login',
+				'Google',
+				'Google Social Login App',
+				'Google reCAPTCHA',
+				'Google reCAPTCHA Configuration',
+				'Greek',
+				'Guides and Documentation',
+				'Gujarati',
+				'Hcaptcha',
+				'Hebrew',
+				'Help',
+				'Hindi',
+				'Hours',
+				'How long (in minutes) the IP address remains blocked after too many failed OTP attempts for this login method. Blocked IPs appear in Activity Log → Lockouts.',
+				'How long the IP stays blocked after too many failed SMS OTP attempts. Shown under Activity Log → Lockouts.',
+				'How long the IP stays blocked after too many failed email OTP attempts. Shown under Activity Log → Lockouts.',
+				'How long the OTP remains valid before users must request a new code.',
+				'How long the magic link remains valid before it expires.',
+				'Hungarian',
+				'ID:',
+				'IP Access Control (Whitelist & Blacklist)',
+				'IP Address',
+				'IP Address:',
+				'IP Protection',
+				'Icelandic',
+				'If needed',
+				'If needed,',
+				'Incoming webhook',
+				'Indonesian',
+				'Installation and Activation Guide',
+				'Instruction:',
+				'Integrate AIO Login with WooCommerce to add CAPTCHA and Social Login to login, registration, and checkout pages.',
+				'Integrations',
+				'Invalid Slack webhook. Please try Connect with Slack again.',
+				'Italian',
+				'Japanese',
+				'Join over 60K smart website owners who use AIO Login to improve their',
+				'Join over 90K smart website owners who use AIO Login to improve their',
+				'Kannada',
+				'Korean',
+				'Language for Captcha:',
+				'Last 14 days',
+				'Last 7 days',
+				'Last month',
+				'Latvian',
+				'Leave as "No logout redirect" to only apply this rule on login, or pick a page / custom URL for logout.',
+				'Leave blank to keep existing',
+				'Let users log in via Google, Facebook, Apple, Discord, and GitHub for a fast, secure, and seamless experience.',
+				'Let users log in with their Facebook account for a seamless and trusted login experience.',
+				'Lets Go',
+				"Let's Go",
+				'Limit Login Attempts',
+				'Limit the number of times a user IP can attempt to log in to your wp-admin with incorrect credentials. Once the login attempt limit is reached, the IP from which the attempts have originated will be blocked for default period of time.',
+				'Lithuanian',
+				'Lockout Attempts',
+				'Lockout Message',
+				'Lockout Users Activity Logs',
+				'Lockouts',
+				'Log Attempts Duration (Days)',
+				'Log Enumeration Attempts',
+				'Log entry deleted successfully!',
+				'Logging Settings',
+				'Login',
+				'Login Link',
+				'Login Link Requests',
+				'Login Link Validity',
+				'Login Link is not enabled yet. Turn it on in',
+				'Login Page Customizer',
+				'Login Redirect URL',
+				'Login Redirection',
+				'Login Redirection feature allows administrators to define simple, rule-based redirects for users on login and logout.',
+				'Login URL',
+				'Login With Link',
+				'Logo',
+				'Logo Height',
+				'Logo Redirect URL',
+				'Logo Width',
+				'Logout Redirect URL',
+				'Logout URL',
+				'Magic Link Login already acts as a possession-based authentication factor. Enabling this option skips the additional 2FA challenge.',
+				'Malay',
+				'Malayalam',
+				'Marathi',
+				'Margin Bottom',
+				'Master switch for 2FA on this site. When it is on, both Email OTP and Authenticator App sections appear so you and other users can configure a method. Only one site-wide method can be active at a time (use the toggles below). Each user also uses only one method at a time. When it is off, methods are hidden here and non-administrator users do not see AIO Login in wp-admin.',
+				'Max retries',
+				'Maximum Attempts',
+				'Maximum incorrect OTP attempts before the session is invalidated.',
+				'Maximum number of login link requests allowed per user within the validity window.',
+				'Maximum retry attempts',
+				'Microsoft',
+				'Microsoft Social Login App',
+				'Minimum wait time before users can request another OTP.',
+				'Minutes',
+				'Mode',
+				'Mongolian',
+				'Monitor and log failed login attempts to detect suspicious activity and enhance site security.',
+				'More →',
+				'Myanmar',
+				'Need help setting up?',
+				'Nepali',
+				'Next',
+				'No Captcha providers are configured. Please configure a Captcha provider first by going to the',
+				'No Social Login providers are configured. Please configure a Social Login provider first by going to the',
+				'No countries match your search.',
+				'No failed logins found',
+				'No lockouts found',
+				'No logout redirect',
+				'No matching entries.',
+				'No roles match your search.',
+				'No rules found.',
+				'No users match your search.',
+				'Norwegian',
+				'Network Admin Settings',
+				'Note:',
+				'Note: You can only enable one captcha at a time.',
+				'Notifications',
+				'Notify when failed login attempts are recorded according to your security settings.',
+				'Notify when username or author enumeration is detected, if logging is enabled.',
+				'Number of days to keep enumeration attempt logs.',
+				'Number of digits in the verification code shown to users.',
+				'OTP Expiration (minutes)',
+				'OTP Length',
+				'Obfuscates comment author names to prevent username enumeration through comments.',
+				'Off',
+				'On',
+				'Only one site-wide method can be active: turn on either Email One-Time Code or Authenticator App, not both.',
+				'Only phone numbers from selected countries can request SMS OTP login. At least one country is required.',
+				'Order',
+				'Password Strength Checker',
+				'Password Strength:',
+				'Password Strength requires user registration. Enable “Anyone can register” under Settings → General, or add a registration form/page before configuring or activating these settings.',
+				'Open Settings → General',
+				'Notice:',
+				'Password length cannot exceed 32 characters.',
+				'Recommendation:',
+				'Enable all password policies for a stronger, more secure password.',
+				'Unable to save Password Strength settings.',
+				'Characters',
+				'Passwordless Authentication Settings',
+				'Passwordless Authentication → Login Link',
+				'Passwordless Login (Temp Access URL)',
+				'Persian',
+				'Pick an internal page or choose Custom URL to enter any external link.',
+				'Please choose a login redirect destination.',
+				'Please fill in all required Twilio configuration fields.',
+				'Please enter a login redirect URL when Custom URL is selected.',
+				'Please install and activate the WooCommerce plugin to use this feature.',
+				'Please select at least one role.',
+				'Please select at least one user.',
+				'Polish',
+				'Portuguese',
+				'Prevent Username from Comment Authors',
+				'Prevent brute-force attacks by limiting login attempts and automatically blocking suspicious IP addresses.',
+				'Prevent exposure of usernames to block brute-force and phishing attacks.',
+				'Prevents WordPress from exposing login IDs through embedded author links.',
+				'Protect REST API User Endpoints',
+				'Protect forms and logins using hCaptcha and Cloudflare Turnstile to block bots and reduce spam effectively.',
+				'Protect your login page from spam and bots using CAPTCHAs.',
+				'Protect your website by changing the login page URL.',
+				'Provide passwordless temporary access link for short-term tasks or guest users without compromising site security.',
+				'Provider',
+				'Provides generic error messages to prevent username enumeration through login/registration forms.',
+				'Recaptcha',
+				'Receive real-time security alerts directly in your Slack workspace.',
+				'Recent Activity',
+				'Redirect URL',
+				'Registration',
+				'Remember Device',
+				'Remove',
+				'Removes author-based sitemaps to prevent automated exposure of usernames.',
+				'Replace the default WordPress login URL to enhance security and prevent unauthorized access.',
+				'Require a one-time password (OTP) from an authenticator app to secure admin logins.',
+				'Resend timer (seconds)',
+				'Restrict login attempts per IP to prevent brute-force attacks and block repeated failed login attempts.',
+				'Romanian',
+				'Rows per page',
+				'Rule applies when any of the selected users logs in or out.',
+				'Rule applies when the user has any of the selected roles.',
+				'Rule deleted successfully.',
+				'Rule saved successfully.',
+				'Russian',
+				'SMS OTP',
+				'SMS OTP Login',
+				'Save',
+				'Save Changes',
+				'Save failed',
+				'Saved',
+				'Saving…',
+				'Scroll sub-tabs left',
+				'Scroll sub-tabs right',
+				'Scroll tabs left',
+				'Scroll tabs right',
+				'Search countries...',
+				'Search:',
+				'Secret Key',
+				'Secure WooCommerce login with social login and seamless authentication for a safer store experience.',
+				'Security Notification',
+				'Select Roles',
+				'Select Users',
+				'Select a ready-made template for your login page.',
+				'Select all',
+				'Select at least one allowed country for SMS login.',
+				'Send a one-time verification code to users via email during login.',
+				'Send security events to your custom endpoint for integration with other tools.',
+				'Send security events to your own HTTPS endpoint as JSON POST requests.',
+				'Sender number',
+				'Serbian',
+				'Set background images, colors, or slideshows.',
+				'Set the rule priority order. Lower numbers have higher priority (1, 2, 3, etc.), while 0 disables priority-based ordering.',
+				'Set up notification channels for important login and security events.',
+				'Setting Up Google reCAPTCHA',
+				'Settings',
+				'Settings saved successfully',
+				'Settings saved successfully (local storage)',
+				'Settings saved successfully!',
+				'Settings saved successfully.',
+				'Sinhalese',
+				'Site Key',
+				'Site key or secret key is missing. Go back to Configuration and enter both keys.',
+				'Size:',
+				'Skip 2FA for Email login',
+				'Skip 2FA for Login Link',
+				'Skip 2FA for SMS login',
+				'Skip OTP verification on trusted browsers for a specific duration.',
+				'Slack Notifications',
+				'Slack Webhook URL',
+				'Slack connection is not available. Open the configuration guide or contact support.',
+				'Slovak',
+				'Slovenian',
+				'Social Login',
+				'Social Login Apps',
+				'Social Login Settings',
+				'Social Login settings',
+				'Spam Protection (CAPTCHA)',
+				'Spanish',
+				'Specific user',
+				'Status:',
+				'Stop oEmbed Calls Revealing User IDs',
+				'Stored encrypted. Leave blank when saving other settings to keep the existing token.',
+				'Success',
+				'Successful Logins',
+				'Swahili',
+				'Swedish',
+				'Tamil',
+				'Telugu',
+				'Templates',
+				'Temporary Access',
+				'Test Connection',
+				'Thai',
+				'Theme:',
+				'These settings are not compulsory.',
+				'This action cannot be undone.',
+				'This field is required',
+				'This protection does not apply on admin pages to avoid conflicts. It\'s recommended to use with a firewall or IP blocking tool (e.g., Fail2Ban) for better security on VPS or dedicated servers.',
+				'This will permanently remove the redirect rule. This action cannot be undone.',
+				'Threshold Score:',
+				'Timeout (min)',
+				'To access more features and options',
+				'To allow users to log in with their social accounts,',
+				'To protect forms from bots and spam by adding Captcha,',
+				'To protect forms from bots and spam by adding Captcha.',
+				'To protect your website from spam and bots, start by adding Cloudflare Turnstile to your WordPress login page.',
+				'To protect your website from spam and bots, start by adding Google reCAPTCHA to your WordPress login page. First, register your site to generate your Site Key and Secret Key. After getting the keys, continue the setup to secure your site.',
+				'To protect your website from spam and bots, start by adding hCaptcha to your WordPress login page.',
+				'To use WooCommerce Integration you have to install & activate WooCommerce.',
+				'Today',
+				'Toggle Email OTP Login settings',
+				'Toggle SMS OTP Login settings',
+				'Track attempts to fetch usernames or user IDs to monitor unauthorized enumeration activity.',
+				'View and monitor login lockouts to identify suspicious activity and potential security threats.',
+				'Turkish',
+				'Turn on to send security notifications to your Slack workspace using an incoming webhook.',
+				'Turnstile',
+				'Turnstile Configuration',
+				'Turnstile render returned no widget id.',
+				'Twilio Configuration',
+				'Two Factor Authentication',
+				'Two-factor authentication adds a verification step after password login. Enable it here, then choose Email OTP (or Authenticator App with Pro) under 2FA → Authentication Methods.',
+				'Two-factor authentication forces admin users to login only after providing a token, generated from the Authenticator applications. When you enable this option, all admin users will be asked to configure their two-factor authentication in the Authenticator app on their next login.',
+				'Type:',
+				'Ukrainian',
+				'Unable to test connection right now. Please reload the page.',
+				'Unblock',
+				'Unlimited Sites + Lifetime Access',
+				'Upgrade Now',
+				'Upgrade to Pro to use rule priority order',
+				'Upload Image',
+				'Upload Logo',
+				'Upload and display a custom logo on your WordPress login page.',
+				'Urdu',
+				'Used when a rule\'s login/logout URL is invalid or unreachable. Not used when the rule has "No logout redirect" — WordPress default logout applies then.',
+				'User Agent',
+				'User Agent:',
+				'User Enumeration Attempts',
+				'User Enumeration Logs',
+				'User Enumeration Protection',
+				'User Role',
+				'User login',
+				'Username:',
+				'Usernames to disable',
+				'Verify Again',
+				'Vietnamese',
+				'View All',
+				'Welcome to Dashboard!',
+				'View All Activity',
+				'View configuration guide',
+				'View lockouts and failed login attempts in one place. Switch between Login Attempt Logs and Failed Login Attempts to monitor security.',
+				'WP Login',
+				'Webhook Notifications',
+				'When enabled, a successful passwordless OTP login counts as completing AIO Login two-factor authentication, so users are not asked for 2FA again in the same session.',
+				'When enabled, registered users can request a secure one-time sign-in link by email from the login page.',
+				'When enabled, users can mark their device as trusted after a successful OTP verification. They won\'t be prompted for OTP again on that device for the configured duration. Applies to both Email OTP and TOTP.',
+				'When enabled, users who sign in with SMS OTP are not prompted for AIO Login two-factor authentication.',
+				'When enabled, users who sign in with email OTP are not prompted for AIO Login two-factor authentication.',
+				'Whitelist',
+				'Whitelist mode - allow access to specific IPs, lockout all others',
+				'WooCommerce',
+				'WooCommerce (Integration)',
+				'WooCommerce Integration',
+				'WooCommerce Integration Settings',
+				'WooCommerce Integration:',
+				'WooCommerce installed and activated successfully!',
+				'WooCommerce integration disabled successfully',
+				'WooCommerce integration enabled successfully',
+				'WooCommerce is required for this integration.',
+				'WooCommerce is required for this integration. Please install and activate the WooCommerce plugin.',
+				'WordPress Login Protection',
+				'WordPress Login Security',
+				'WordPress admin login security and customization',
+				'You have been locked out due to too many login attempts.',
+				'Your IP Address is blocked',
+				'Your credentials are valid. You can finish setup now.',
+				'Zulu',
+				'all users',
+				'click here',
+				'create a new WP user',
+				'entries per page',
+				'hCaptcha',
+				'hCaptcha Configuration',
+				'hCaptcha could not be loaded. Check your site key.',
+				'instead of using one of the existing users.',
+				'logo',
+				'reCAPTCHA',
+				'reCAPTCHA could not be loaded. Check your site key and domain.',
+				'reCAPTCHA v3 could not run. Check your site key and domain.',
+				'v2 & v3',
+				'×',
+				'← Back',
+			);
+		}
+	}
+}
